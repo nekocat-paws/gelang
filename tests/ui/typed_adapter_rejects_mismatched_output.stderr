@@ -1,0 +1,16 @@
+error[E0271]: expected `normalize` to return `String`, but it returns `i32`
+  --> tests/ui/typed_adapter_rejects_mismatched_output.rs:15:59
+   |
+15 |     let _kernel = TypedAdapter::<StringSignature, _>::new(normalize);
+   |                   --------------------------------------- ^^^^^^^^^ expected `String`, found `i32`
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+note: required by a bound in `TypedAdapter::<S, F>::new`
+  --> src/dsl/shallow/primitive/adapter.rs
+   |
+   |     F: Fn(S::Input) -> S::Output,
+   |                        ^^^^^^^^^ required by this bound in `TypedAdapter::<S, F>::new`
+   | {
+   |     pub const fn new(function: F) -> Self {
+   |                  --- required by a bound in this associated function

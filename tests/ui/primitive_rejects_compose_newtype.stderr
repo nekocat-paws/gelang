@@ -1,0 +1,45 @@
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<WordId, UserId>, {closure@primitive_rejects_compose_newtype.rs:6:22}>> as Eval>::Input == u64`
+ --> tests/ui/primitive_rejects_compose_newtype.rs:7:24
+  |
+7 |     let _ = first.then(second);
+  |                   ---- ^^^^^^ expected `u64`, found `WordId`
+  |                   |
+  |                   required by a bound introduced by this call
+  |
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |        ---- required by a bound in this associated function
+  |     where
+  |         G: MorphismFactor + Eval<Input = Self::Output>,
+  |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Atom<WordId> as Normalized>::Output == Snoc<Nil, Atom<u64>>`
+ --> tests/ui/primitive_rejects_compose_newtype.rs:7:13
+  |
+7 |     let _ = first.then(second);
+  |             ^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<u64>>`, found `Snoc<Nil, Atom<WordId>>`
+  |
+  = note: expected struct `Snoc<Nil, Atom<u64>>`
+             found struct `Snoc<Nil, Atom<WordId>>`
+
+error[E0271]: type mismatch resolving `<Atom<WordId> as Normalized>::Output == Snoc<Nil, Atom<u64>>`
+ --> tests/ui/primitive_rejects_compose_newtype.rs:7:24
+  |
+7 |     let _ = first.then(second);
+  |                   ---- ^^^^^^ expected `Snoc<Nil, Atom<u64>>`, found `Snoc<Nil, Atom<WordId>>`
+  |                   |
+  |                   required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<u64>>`
+             found struct `Snoc<Nil, Atom<WordId>>`
+  = note: required for `Atom<u64>` to implement `SameObject<Atom<WordId>>`
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |        ---- required by a bound in this associated function
+...
+  |         Self::OutputObject: SameObject<G::InputObject>
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`

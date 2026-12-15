@@ -1,0 +1,41 @@
+error[E0308]: mismatched types
+  --> tests/ui/tensor.rs:12:67
+   |
+12 |     let _: Snoc<Snoc<Nil, String>, usize> = map.ev(Snoc(Snoc(Nil, true), 42_i32));
+   |                                                         ----      ^^^^ expected `i32`, found `bool`
+   |                                                         |
+   |                                                         arguments to this struct are incorrect
+   |
+help: the type constructed contains `bool` due to the type of the argument passed
+  --> tests/ui/tensor.rs:12:57
+   |
+12 |     let _: Snoc<Snoc<Nil, String>, usize> = map.ev(Snoc(Snoc(Nil, true), 42_i32));
+   |                                                         ^^^^^^^^^^----^
+   |                                                                   |
+   |                                                                   this argument influences the type of `Snoc`
+note: tuple struct defined here
+  --> src/dsl/shallow/monoid/object.rs
+   |
+   | pub struct Snoc<P, H>(pub P, pub H);
+   |            ^^^^
+
+error[E0308]: mismatched types
+  --> tests/ui/tensor.rs:12:74
+   |
+12 |     let _: Snoc<Snoc<Nil, String>, usize> = map.ev(Snoc(Snoc(Nil, true), 42_i32));
+   |                                                    ----                  ^^^^^^ expected `bool`, found `i32`
+   |                                                    |
+   |                                                    arguments to this struct are incorrect
+   |
+help: the type constructed contains `i32` due to the type of the argument passed
+  --> tests/ui/tensor.rs:12:52
+   |
+12 |     let _: Snoc<Snoc<Nil, String>, usize> = map.ev(Snoc(Snoc(Nil, true), 42_i32));
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^------^
+   |                                                                          |
+   |                                                                          this argument influences the type of `Snoc`
+note: tuple struct defined here
+  --> src/dsl/shallow/monoid/object.rs
+   |
+   | pub struct Snoc<P, H>(pub P, pub H);
+   |            ^^^^

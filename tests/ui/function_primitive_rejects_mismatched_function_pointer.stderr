@@ -1,0 +1,45 @@
+error[E0308]: mismatched types
+  --> tests/ui/function_primitive_rejects_mismatched_function_pointer.rs:12:52
+   |
+12 |     let _: FunctionPrimitive<String, String> = fn_(number);
+   |                                                --- ^^^^^^ expected fn pointer, found fn item
+   |                                                |
+   |                                                arguments to this function are incorrect
+   |
+   = note: expected fn pointer `fn(String) -> String`
+                 found fn item `fn(i32) -> String {number}`
+help: the return type of this call is `fn(i32) -> String {number}` due to the type of the argument passed
+  --> tests/ui/function_primitive_rejects_mismatched_function_pointer.rs:12:48
+   |
+12 |     let _: FunctionPrimitive<String, String> = fn_(number);
+   |                                                ^^^^------^
+   |                                                    |
+   |                                                    this argument influences the return type of `fn_`
+note: function defined here
+  --> src/dsl/ir.rs
+   |
+   | pub const fn fn_<I, O, F>(function: F) -> FunctionPrimitive<I, O, F>
+   |              ^^^
+
+error[E0308]: mismatched types
+  --> tests/ui/function_primitive_rejects_mismatched_function_pointer.rs:13:52
+   |
+13 |     let _: FunctionPrimitive<String, String> = fn_(text);
+   |                                                --- ^^^^ expected fn pointer, found fn item
+   |                                                |
+   |                                                arguments to this function are incorrect
+   |
+   = note: expected fn pointer `fn(String) -> String`
+                 found fn item `fn(String) -> i32 {text}`
+help: the return type of this call is `fn(String) -> i32 {text}` due to the type of the argument passed
+  --> tests/ui/function_primitive_rejects_mismatched_function_pointer.rs:13:48
+   |
+13 |     let _: FunctionPrimitive<String, String> = fn_(text);
+   |                                                ^^^^----^
+   |                                                    |
+   |                                                    this argument influences the return type of `fn_`
+note: function defined here
+  --> src/dsl/ir.rs
+   |
+   | pub const fn fn_<I, O, F>(function: F) -> FunctionPrimitive<I, O, F>
+   |              ^^^

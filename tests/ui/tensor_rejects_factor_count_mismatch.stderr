@@ -1,0 +1,37 @@
+error[E0271]: type mismatch resolving `<TensorMap<Snoc<Snoc<Nil, Primitive<TypedAdapter<FunctionSignature<i32, i32>, {closure@tensor_rejects_factor_count_mismatch.rs:11:23}>>>, Primitive<TypedAdapter<FunctionSignature<bool, bool>, {closure@tensor_rejects_factor_count_mismatch.rs:12:23}>>>> as Eval>::Input == Snoc<Nil, i32>`
+  --> tests/ui/tensor_rejects_factor_count_mismatch.rs:14:38
+   |
+14 |     assert_eval::<_, Snoc<Nil, i32>>(&map);
+   |     -------------------------------- ^^^^ expected `Snoc<Nil, i32>`, found `Snoc<Snoc<Nil, i32>, bool>`
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Nil, i32>`
+              found struct `Snoc<Snoc<Nil, i32>, bool>`
+note: required by a bound in `assert_eval`
+  --> tests/ui/tensor_rejects_factor_count_mismatch.rs:6:13
+   |
+ 4 | fn assert_eval<M, Input>(_: &M)
+   |    ----------- required by a bound in this function
+ 5 | where
+ 6 |     M: Eval<Input = Input>,
+   |             ^^^^^^^^^^^^^ required by this bound in `assert_eval`
+
+error[E0271]: type mismatch resolving `<TensorMap<Snoc<Snoc<Nil, Primitive<TypedAdapter<FunctionSignature<i32, i32>, {closure@tensor_rejects_factor_count_mismatch.rs:11:23}>>>, Primitive<TypedAdapter<FunctionSignature<bool, bool>, {closure@tensor_rejects_factor_count_mismatch.rs:12:23}>>>> as Eval>::Input == Snoc<Snoc<Snoc<Nil, i32>, bool>, &str>`
+  --> tests/ui/tensor_rejects_factor_count_mismatch.rs:15:70
+   |
+15 |     assert_eval::<_, Snoc<Snoc<Snoc<Nil, i32>, bool>, &'static str>>(&map);
+   |     ---------------------------------------------------------------- ^^^^ expected `Snoc<Snoc<Snoc<Nil, i32>, bool>, &str>`, found `Snoc<Snoc<Nil, i32>, bool>`
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Snoc<Snoc<Nil, i32>, bool>, &'static str>`
+              found struct `Snoc<Snoc<Nil, i32>, bool>`
+note: required by a bound in `assert_eval`
+  --> tests/ui/tensor_rejects_factor_count_mismatch.rs:6:13
+   |
+ 4 | fn assert_eval<M, Input>(_: &M)
+   |    ----------- required by a bound in this function
+ 5 | where
+ 6 |     M: Eval<Input = Input>,
+   |             ^^^^^^^^^^^^^ required by this bound in `assert_eval`

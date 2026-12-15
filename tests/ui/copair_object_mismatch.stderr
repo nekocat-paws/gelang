@@ -1,0 +1,21 @@
+error[E0599]: the method `eval` exists for struct `Copair<Primitive<TypedAdapter<FunctionSignature<i32, Snoc<Snoc<Nil, {integer}>, {integer}>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:6:22: 6:30}>>, ObjectPrimitive<Atom<bool>, TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:7:55: 7:58}>>`, but its trait bounds were not satisfied
+ --> tests/ui/copair_object_mismatch.rs:9:13
+  |
+9 |     invalid.eval(Coproduct::Inl(0));
+  |             ^^^^ method cannot be called due to unsatisfied trait bounds
+  |
+ ::: src/dsl/shallow/monoid/object.rs
+  |
+  | pub struct Atom<A>(PhantomData<fn() -> A>);
+  | ------------------ doesn't satisfy `<_ as Normalized>::Output = Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>` or `_: SameObject<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>>`
+  |
+ ::: src/dsl/shallow/coproduct.rs
+  |
+  | pub struct Copair<F, G> {
+  | ----------------------- doesn't satisfy `_: Eval`
+  |
+  = note: the following trait bounds were not satisfied:
+          `<Atom<Snoc<Snoc<Nil, {integer}>, {integer}>> as Normalized>::Output = Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>`
+          which is required by `Copair<Primitive<TypedAdapter<FunctionSignature<i32, Snoc<Snoc<Nil, {integer}>, {integer}>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:6:22: 6:30}>>, ObjectPrimitive<Atom<bool>, TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:7:55: 7:58}>>: Eval`
+          `Atom<Snoc<Snoc<Nil, {integer}>, {integer}>>: SameObject<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>>`
+          which is required by `Copair<Primitive<TypedAdapter<FunctionSignature<i32, Snoc<Snoc<Nil, {integer}>, {integer}>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:6:22: 6:30}>>, ObjectPrimitive<Atom<bool>, TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>, {closure@$DIR/tests/ui/copair_object_mismatch.rs:7:55: 7:58}>>: Eval`

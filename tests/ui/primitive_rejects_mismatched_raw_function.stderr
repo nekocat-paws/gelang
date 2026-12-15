@@ -1,0 +1,82 @@
+error[E0631]: type mismatch in function arguments
+  --> tests/ui/primitive_rejects_mismatched_raw_function.rs:30:61
+   |
+25 | fn add_ten(input: i32) -> i32 {
+   | ----------------------------- found signature defined here
+...
+30 |     let primitive = Primitive::new(StringKernel { function: add_ten });
+   |                     --------------                          ^^^^^^^ expected due to this
+   |                     |
+   |                     required by a bound introduced by this call
+   |
+   = note: expected function signature `fn(String) -> _`
+              found function signature `fn(i32) -> _`
+note: required for `StringKernel<fn(i32) -> i32 {add_ten}>` to implement `Kernel`
+  --> tests/ui/primitive_rejects_mismatched_raw_function.rs:14:9
+   |
+14 | impl<F> Kernel for StringKernel<F>
+   |         ^^^^^^     ^^^^^^^^^^^^^^^
+15 | where
+16 |     F: Fn(String) -> String,
+   |        -------------------- unsatisfied trait bound introduced here
+note: required by a bound in `Primitive::<K>::new`
+  --> src/dsl/shallow/primitive.rs
+   |
+   | impl<K: Kernel> Primitive<K> {
+   |         ^^^^^^ required by this bound in `Primitive::<K>::new`
+   |     /// KernelからPrimitiveを生成する。
+   |     pub const fn new(kernel: K) -> Self {
+   |                  --- required by a bound in this associated function
+
+error[E0631]: type mismatch in function arguments
+  --> tests/ui/primitive_rejects_mismatched_raw_function.rs:30:36
+   |
+25 | fn add_ten(input: i32) -> i32 {
+   | ----------------------------- found signature defined here
+...
+30 |     let primitive = Primitive::new(StringKernel { function: add_ten });
+   |                     -------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected due to this
+   |                     |
+   |                     required by a bound introduced by this call
+   |
+   = note: expected function signature `fn(String) -> _`
+              found function signature `fn(i32) -> _`
+note: required for `StringKernel<fn(i32) -> i32 {add_ten}>` to implement `Kernel`
+  --> tests/ui/primitive_rejects_mismatched_raw_function.rs:14:9
+   |
+14 | impl<F> Kernel for StringKernel<F>
+   |         ^^^^^^     ^^^^^^^^^^^^^^^
+15 | where
+16 |     F: Fn(String) -> String,
+   |                      ------ unsatisfied trait bound introduced here
+note: required by a bound in `Primitive::<K>::new`
+  --> src/dsl/shallow/primitive.rs
+   |
+   | impl<K: Kernel> Primitive<K> {
+   |         ^^^^^^ required by this bound in `Primitive::<K>::new`
+   |     /// KernelからPrimitiveを生成する。
+   |     pub const fn new(kernel: K) -> Self {
+   |                  --- required by a bound in this associated function
+
+error[E0599]: the method `eval` exists for struct `Primitive<StringKernel<fn(i32) -> i32 {add_ten}>>`, but its trait bounds were not satisfied
+  --> tests/ui/primitive_rejects_mismatched_raw_function.rs:32:23
+   |
+10 | struct StringKernel<F> {
+   | ---------------------- doesn't satisfy `StringKernel<fn(i32) -> i32 {add_ten}>: Kernel`
+...
+32 |     let _ = primitive.eval(String::from("hello"));
+   |                       ^^^^ method cannot be called on `Primitive<StringKernel<fn(i32) -> i32 {add_ten}>>` due to unsatisfied trait bounds
+   |
+  ::: src/dsl/shallow/primitive.rs
+   |
+   | pub struct Primitive<K> {
+   | ----------------------- doesn't satisfy `_: Eval`
+   |
+   = note: the following trait bounds were not satisfied:
+           `StringKernel<fn(i32) -> i32 {add_ten}>: Kernel`
+           which is required by `Primitive<StringKernel<fn(i32) -> i32 {add_ten}>>: Eval`
+note: the trait `Kernel` must be implemented
+  --> src/dsl/shallow/primitive/traits.rs
+   |
+   | pub trait Kernel {
+   | ^^^^^^^^^^^^^^^^

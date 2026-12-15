@@ -1,0 +1,73 @@
+error[E0308]: mismatched types
+ --> tests/ui/primitive_rejects_coproduct_mismatch.rs:7:45
+  |
+7 |     let _: Coproduct<i32, String> = left.ev("text");
+  |                                          -- ^^^^^^ expected `i32`, found `&str`
+  |                                          |
+  |                                          arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/dsl/ir.rs
+  |
+  |     fn ev(&self, input: Self::Input) -> Self::Output {
+  |        ^^
+
+error[E0308]: mismatched types
+ --> tests/ui/primitive_rejects_coproduct_mismatch.rs:9:46
+  |
+9 |     let _: Coproduct<i32, String> = right.ev(1_i32);
+  |                                           -- ^^^^^ expected `String`, found `i32`
+  |                                           |
+  |                                           arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/dsl/ir.rs
+  |
+  |     fn ev(&self, input: Self::Input) -> Self::Output {
+  |        ^^
+help: try using a conversion method
+  |
+9 |     let _: Coproduct<i32, String> = right.ev(1_i32.to_string());
+  |                                                   ++++++++++++
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_coproduct_mismatch.rs:15:46
+   |
+15 |     let _: String = branch.ev(Coproduct::Inl(true));
+   |                               -------------- ^^^^ expected `i32`, found `bool`
+   |                               |
+   |                               arguments to this enum variant are incorrect
+   |
+help: the type constructed contains `bool` due to the type of the argument passed
+  --> tests/ui/primitive_rejects_coproduct_mismatch.rs:15:31
+   |
+15 |     let _: String = branch.ev(Coproduct::Inl(true));
+   |                               ^^^^^^^^^^^^^^^----^
+   |                                              |
+   |                                              this argument influences the type of `Inl`
+note: tuple variant defined here
+  --> src/dsl/shallow/coproduct.rs
+   |
+   |     Inl(A),
+   |     ^^^
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_coproduct_mismatch.rs:19:51
+   |
+19 |     let _ = copair(left, right).ev(Coproduct::Inl(WordId(0)));
+   |                                    -------------- ^^^^^^^^^ expected `UserId`, found `WordId`
+   |                                    |
+   |                                    arguments to this enum variant are incorrect
+   |
+help: the type constructed contains `WordId` due to the type of the argument passed
+  --> tests/ui/primitive_rejects_coproduct_mismatch.rs:19:36
+   |
+19 |     let _ = copair(left, right).ev(Coproduct::Inl(WordId(0)));
+   |                                    ^^^^^^^^^^^^^^^---------^
+   |                                                   |
+   |                                                   this argument influences the type of `Inl`
+note: tuple variant defined here
+  --> src/dsl/shallow/coproduct.rs
+   |
+   |     Inl(A),
+   |     ^^^

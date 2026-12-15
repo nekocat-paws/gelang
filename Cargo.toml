@@ -1,0 +1,24 @@
+[package]
+name = "conlang-generator"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+derive-where = "1.7.0"
+rand_chacha = { version = "0.10", default-features = false }
+rand_core = { version = "0.10", default-features = false }
+regex = "1.13.2"
+
+[dev-dependencies]
+proptest = "1.12"
+trybuild = "1"
+
+[features]
+# 任意のフィーチャー名（既存の [features] があればその中に追記）
+public-api-tests = []
+
+[[test]]
+name = "public_api"
+path = "tests/public_api.rs"
+required-features = ["public-api-tests"]

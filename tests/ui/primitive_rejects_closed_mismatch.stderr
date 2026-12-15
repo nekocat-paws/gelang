@@ -1,0 +1,137 @@
+error[E0277]: the trait bound `Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>: ObjectSplit<Snoc<Nil, conlang_generator::dsl::Atom<String>>>` is not satisfied
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:13:18
+   |
+13 |     let _ = pair.curry::<String>().ev(1_i32);
+   |                  ^^^^^ unsatisfied trait bound
+   |
+help: the trait `ObjectSplit<Snoc<Nil, Atom<String>>>` is not implemented for `Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>`
+      but trait `ObjectSplit<Snoc<Nil, Atom<bool>>>` is implemented for it
+  --> src/dsl/shallow/monoid/object.rs
+   |
+   | / impl<T, Prefix, Last> ObjectSplit<Snoc<Prefix, Last>> for Snoc<T, Last>
+   | | where
+   | |     T: ObjectColumn + ObjectSplit<Prefix>,
+   | |     Prefix: ObjectColumn,
+   | |     Last: ObjectFactor,
+   | |_______________________^
+   = help: for that trait implementation, expected `bool`, found `String`
+   = note: required for `TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>>` to implement `CurryObject<conlang_generator::dsl::Atom<String>>`
+note: required by a bound in `curry`
+  --> src/dsl/ir.rs
+   |
+   |     fn curry<A>(&self) -> Curry<'_, Self, Atom<A>>
+   |        ----- required by a bound in this associated function
+...
+   |         Self::InputObject: CurryObject<Atom<A>>,
+   |                            ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxClosed::curry`
+
+error[E0599]: the method `ev` exists for struct `Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>>, conlang_generator::dsl::Atom<i32>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:8:79: 8:86}>, conlang_generator::dsl::Atom<String>>`, but its trait bounds were not satisfied
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:13:36
+   |
+13 |     let _ = pair.curry::<String>().ev(1_i32);
+   |                                    ^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: src/dsl/shallow/closed.rs
+   |
+   | pub struct Curry<'a, F, A> {
+   | -------------------------- doesn't satisfy `_: Eval` or `_: SyntaxExecute`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>>, conlang_generator::dsl::Atom<i32>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:8:79: 8:86}>, conlang_generator::dsl::Atom<String>>: Eval`
+           which is required by `Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>>, conlang_generator::dsl::Atom<i32>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:8:79: 8:86}>, conlang_generator::dsl::Atom<String>>: conlang_generator::dsl::SyntaxExecute`
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:18:29
+   |
+ 8 |     let pair = fn_object::<TensorObject<Atom<i32>, Atom<bool>>, Atom<i32>, _>(|input| {
+   |                                                                               ------- the found closure
+...
+18 |     let _: i32 = apply().ev(Snoc(Snoc(Nil, function), "wrong"));
+   |                          -- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `bool`, found `&str`
+   |                          |
+   |                          arguments to this method are incorrect
+   |
+   = note: expected struct `Snoc<Snoc<Nil, Function<Hom<_, i32>, _>>, _>`
+              found struct `Snoc<Snoc<Nil, Function<Hom<bool, i32>, Curried<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<bool>>>, conlang_generator::dsl::Atom<i32>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:8:79: 8:86}>, i32, conlang_generator::dsl::Atom<bool>>>>, &str>`
+note: method defined here
+  --> src/dsl/ir.rs
+   |
+   |     fn ev(&self, input: Self::Input) -> Self::Output {
+   |        ^^
+
+error[E0271]: type mismatch resolving `<Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>, Atom<WordId>> as MorphismFactor>::OutputObject == HomObject<Atom<UserId>, Atom<u64>, _>`
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:25:33
+   |
+20 |     let identifiers = fn_object::<TensorObject<Atom<UserId>, Atom<WordId>>, Atom<u64>, _>(|input| {
+   |                                                                                           ------- the found closure
+...
+25 |     let uncurried = curried_ids.uncurry::<UserId, u64, _>();
+   |                                 ^^^^^^^ expected `HomObject<Atom<UserId>, Atom<u64>, _>`, found `HomObject<Atom<WordId>, Atom<u64>, _>`
+   |
+   = note: expected struct `HomObject<Atom<UserId>, Atom<u64>, _>`
+              found struct `HomObject<Atom<WordId>, Atom<u64>, Curried<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<UserId>>, conlang_generator::dsl::Atom<WordId>>>, conlang_generator::dsl::Atom<u64>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:20:91: 20:98}>, UserId, conlang_generator::dsl::Atom<WordId>>>`
+note: the method call chain might not have had the expected associated types
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:24:35
+   |
+20 |       let identifiers = fn_object::<TensorObject<Atom<UserId>, Atom<WordId>>, Atom<u64>, _>(|input| {
+   |  _______________________-
+21 | |         let Snoc(Snoc(_, x), y) = input;
+22 | |         x.0 + y.0
+23 | |     });
+   | |______- this expression has type `ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>`
+24 |       let curried_ids = identifiers.curry::<WordId>();
+   |                                     ^^^^^^^^^^^^^^^^^ `MorphismFactor::OutputObject` is `HomObject<Atom<WordId>, Atom<u64>, Curried<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>, UserId, Atom<WordId>>>` here
+note: required by a bound in `uncurry`
+  --> src/dsl/ir.rs
+   |
+   |     fn uncurry<'a, A, B, Impl>(
+   |        ------- required by a bound in this associated function
+...
+   |             + MorphismFactor<OutputObject = HomObject<Atom<A>, Atom<B>, Impl>>
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxClosed::uncurry`
+
+error[E0271]: type mismatch resolving `<Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>, Atom<WordId>> as Eval>::Output == Function<Hom<UserId, u64>, _>`
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:25:33
+   |
+20 |     let identifiers = fn_object::<TensorObject<Atom<UserId>, Atom<WordId>>, Atom<u64>, _>(|input| {
+   |                                                                                           ------- the found closure
+...
+25 |     let uncurried = curried_ids.uncurry::<UserId, u64, _>();
+   |                                 ^^^^^^^ expected `Function<Hom<UserId, u64>, _>`, found `Function<Hom<WordId, u64>, _>`
+   |
+   = note: expected struct `Function<Hom<UserId, u64>, _>`
+              found struct `Function<Hom<WordId, u64>, Curried<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<UserId>>, conlang_generator::dsl::Atom<WordId>>>, conlang_generator::dsl::Atom<u64>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:20:91: 20:98}>, UserId, conlang_generator::dsl::Atom<WordId>>>`
+note: the method call chain might not have had the expected associated types
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:24:35
+   |
+20 |       let identifiers = fn_object::<TensorObject<Atom<UserId>, Atom<WordId>>, Atom<u64>, _>(|input| {
+   |  _______________________-
+21 | |         let Snoc(Snoc(_, x), y) = input;
+22 | |         x.0 + y.0
+23 | |     });
+   | |______- this expression has type `ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>`
+24 |       let curried_ids = identifiers.curry::<WordId>();
+   |                                     ^^^^^^^^^^^^^^^^^ `Eval::Output` is `Function<Hom<WordId, u64>, Curried<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<UserId>>, Atom<WordId>>>, Atom<u64>, {closure@primitive_rejects_closed_mismatch.rs:20:91}>, UserId, Atom<WordId>>>` here
+note: required by a bound in `uncurry`
+  --> src/dsl/ir.rs
+   |
+   |     fn uncurry<'a, A, B, Impl>(
+   |        ------- required by a bound in this associated function
+...
+   |             + Eval<Output = Function<Hom<A, B>, Impl>>,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxClosed::uncurry`
+
+error[E0599]: the method `ev` exists for struct `Compose<TensorMap<Snoc<Snoc<Nil, &Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<UserId>>, conlang_generator::dsl::Atom<WordId>>>, conlang_generator::dsl::Atom<u64>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:20:91: 20:98}>, conlang_generator::dsl::Atom<WordId>>>, Identity<UserId>>>, Apply<_, UserId, u64>>`, but its trait bounds were not satisfied
+  --> tests/ui/primitive_rejects_closed_mismatch.rs:27:28
+   |
+27 |     let _: u64 = uncurried.ev(Snoc(Snoc(Nil, UserId(0)), WordId(0)));
+   |                            ^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: src/dsl/shallow/category.rs
+   |
+   | pub struct Compose<F, G> {
+   | ------------------------ doesn't satisfy `_: Eval` or `_: SyntaxExecute`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Compose<TensorMap<Snoc<Snoc<Nil, &Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<UserId>>, conlang_generator::dsl::Atom<WordId>>>, conlang_generator::dsl::Atom<u64>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:20:91: 20:98}>, conlang_generator::dsl::Atom<WordId>>>, Identity<UserId>>>, Apply<_, UserId, u64>>: Eval`
+           which is required by `Compose<TensorMap<Snoc<Snoc<Nil, &Curry<'_, ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<UserId>>, conlang_generator::dsl::Atom<WordId>>>, conlang_generator::dsl::Atom<u64>, {closure@$DIR/tests/ui/primitive_rejects_closed_mismatch.rs:20:91: 20:98}>, conlang_generator::dsl::Atom<WordId>>>, Identity<UserId>>>, Apply<_, UserId, u64>>: conlang_generator::dsl::SyntaxExecute`

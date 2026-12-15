@@ -1,0 +1,65 @@
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@copair.rs:6:21}>> as Eval>::Output == String`
+ --> tests/ui/copair.rs:7:31
+  |
+7 |     let branch = copair(left, right);
+  |                  ------       ^^^^^ expected `String`, found `usize`
+  |                  |
+  |                  required by a bound introduced by this call
+  |
+note: required by a bound in `conlang_generator::dsl::copair`
+ --> src/dsl/ir.rs
+  |
+  | pub const fn copair<F, G>(left: F, right: G) -> Copair<F, G>
+  |              ------ required by a bound in this function
+...
+  |     G: MorphismFactor + Eval<Output = F::Output>,
+  |                              ^^^^^^^^^^^^^^^^^^ required by this bound in `copair`
+
+error[E0271]: type mismatch resolving `<Atom<usize> as Normalized>::Output == Snoc<Nil, Atom<String>>`
+ --> tests/ui/copair.rs:7:25
+  |
+7 |     let branch = copair(left, right);
+  |                  ------ ^^^^ expected `Snoc<Nil, Atom<String>>`, found `Snoc<Nil, Atom<usize>>`
+  |                  |
+  |                  required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<String>>`
+             found struct `Snoc<Nil, Atom<usize>>`
+  = note: required for `Atom<String>` to implement `SameObject<Atom<usize>>`
+note: required by a bound in `conlang_generator::dsl::copair`
+ --> src/dsl/ir.rs
+  |
+  | pub const fn copair<F, G>(left: F, right: G) -> Copair<F, G>
+  |              ------ required by a bound in this function
+...
+  |         SameObject<G::OutputObject> + Normalized<Output = <G::OutputObject as Normalized>::Output>,
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `copair`
+
+error[E0599]: the method `eval` exists for struct `Copair<Primitive<TypedAdapter<FunctionSignature<i32, String>, {closure@$DIR/tests/ui/copair.rs:5:20: 5:32}>>, Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@$DIR/tests/ui/copair.rs:6:21: 6:34}>>>`, but its trait bounds were not satisfied
+ --> tests/ui/copair.rs:9:27
+  |
+9 |     let _: usize = branch.eval(Coproduct::Inl(42));
+  |                           ^^^^ method cannot be called due to unsatisfied trait bounds
+  |
+ ::: src/dsl/shallow/coproduct.rs
+  |
+  | pub struct Copair<F, G> {
+  | ----------------------- doesn't satisfy `_: Eval`
+  |
+ ::: src/dsl/shallow/primitive.rs
+  |
+  | pub struct Primitive<K> {
+  | ----------------------- doesn't satisfy `<_ as Eval>::Output = String`
+  |
+ ::: src/dsl/shallow/monoid/object.rs
+  |
+  | pub struct Atom<A>(PhantomData<fn() -> A>);
+  | ------------------ doesn't satisfy `<_ as Normalized>::Output = Snoc<Nil, Atom<usize>>` or `Atom<String>: SameObject<Atom<usize>>`
+  |
+  = note: the following trait bounds were not satisfied:
+          `<Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@$DIR/tests/ui/copair.rs:6:21: 6:34}>> as conlang_generator::dsl::Eval>::Output = String`
+          which is required by `Copair<Primitive<TypedAdapter<FunctionSignature<i32, String>, {closure@$DIR/tests/ui/copair.rs:5:20: 5:32}>>, Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@$DIR/tests/ui/copair.rs:6:21: 6:34}>>>: conlang_generator::dsl::Eval`
+          `<Atom<String> as Normalized>::Output = Snoc<Nil, Atom<usize>>`
+          which is required by `Copair<Primitive<TypedAdapter<FunctionSignature<i32, String>, {closure@$DIR/tests/ui/copair.rs:5:20: 5:32}>>, Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@$DIR/tests/ui/copair.rs:6:21: 6:34}>>>: conlang_generator::dsl::Eval`
+          `Atom<String>: SameObject<Atom<usize>>`
+          which is required by `Copair<Primitive<TypedAdapter<FunctionSignature<i32, String>, {closure@$DIR/tests/ui/copair.rs:5:20: 5:32}>>, Primitive<TypedAdapter<FunctionSignature<bool, usize>, {closure@$DIR/tests/ui/copair.rs:6:21: 6:34}>>>: conlang_generator::dsl::Eval`

@@ -1,0 +1,37 @@
+error[E0271]: type mismatch resolving `<TensorMap<Snoc<Snoc<Nil, Primitive<TypedAdapter<FunctionSignature<i32, String>, {closure@primitive_rejects_tensor_mismatch.rs:13:22}>>>, Primitive<TypedAdapter<FunctionSignature<bool, bool>, {closure@primitive_rejects_tensor_mismatch.rs:14:23}>>>> as Eval>::Input == Snoc<Snoc<Nil, bool>, i32>`
+  --> tests/ui/primitive_rejects_tensor_mismatch.rs:17:81
+   |
+17 |     assert_eval::<_, Snoc<Snoc<Nil, bool>, i32>, Snoc<Snoc<Nil, String>, bool>>(&map);
+   |     --------------------------------------------------------------------------- ^^^^ expected `Snoc<Snoc<Nil, bool>, i32>`, found `Snoc<Snoc<Nil, i32>, bool>`
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Snoc<Nil, bool>, i32>`
+              found struct `Snoc<Snoc<Nil, i32>, bool>`
+note: required by a bound in `assert_eval`
+  --> tests/ui/primitive_rejects_tensor_mismatch.rs:8:13
+   |
+ 6 | fn assert_eval<M, Input, Output>(_: &M)
+   |    ----------- required by a bound in this function
+ 7 | where
+ 8 |     M: Eval<Input = Input, Output = Output>,
+   |             ^^^^^^^^^^^^^ required by this bound in `assert_eval`
+
+error[E0271]: type mismatch resolving `<TensorMap<Snoc<Snoc<Nil, Primitive<TypedAdapter<FunctionSignature<UserId, UserId>, {closure@primitive_rejects_tensor_mismatch.rs:19:23}>>>, Primitive<TypedAdapter<FunctionSignature<bool, bool>, {closure@primitive_rejects_tensor_mismatch.rs:20:23}>>>> as Eval>::Output == Snoc<Snoc<Nil, u64>, bool>`
+  --> tests/ui/primitive_rejects_tensor_mismatch.rs:23:81
+   |
+23 |     assert_eval::<_, Snoc<Snoc<Nil, UserId>, bool>, Snoc<Snoc<Nil, u64>, bool>>(&newtype_map);
+   |     --------------------------------------------------------------------------- ^^^^^^^^^^^^ expected `Snoc<Snoc<Nil, u64>, bool>`, found `Snoc<Snoc<Nil, UserId>, bool>`
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Snoc<Nil, u64>, bool>`
+              found struct `Snoc<Snoc<Nil, UserId>, bool>`
+note: required by a bound in `assert_eval`
+  --> tests/ui/primitive_rejects_tensor_mismatch.rs:8:28
+   |
+ 6 | fn assert_eval<M, Input, Output>(_: &M)
+   |    ----------- required by a bound in this function
+ 7 | where
+ 8 |     M: Eval<Input = Input, Output = Output>,
+   |                            ^^^^^^^^^^^^^^^ required by this bound in `assert_eval`

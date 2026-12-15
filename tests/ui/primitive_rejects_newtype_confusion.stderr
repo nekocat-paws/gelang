@@ -1,0 +1,45 @@
+error[E0425]: cannot find type `Primitive` in this scope
+  --> tests/ui/primitive_rejects_newtype_confusion.rs:16:12
+   |
+16 |     let _: Primitive<_> = fn_(|_: UserId| WordId(0));
+   |            ^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_newtype_confusion.rs:11:27
+   |
+11 |     let _: u64 = raw.eval(UserId(1));
+   |                      ---- ^^^^^^^^^ expected `u64`, found `UserId`
+   |                      |
+   |                      arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/dsl/shallow/eval.rs
+   |
+   |     fn eval(&self, input: Self::Input) -> Self::Output;
+   |        ^^^^
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_newtype_confusion.rs:14:31
+   |
+14 |     let _: UserId = user.eval(1_u64);
+   |                          ---- ^^^^^ expected `UserId`, found `u64`
+   |                          |
+   |                          arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/dsl/shallow/eval.rs
+   |
+   |     fn eval(&self, input: Self::Input) -> Self::Output;
+   |        ^^^^
+help: try wrapping the expression in `UserId`
+   |
+14 |     let _: UserId = user.eval(UserId(1_u64));
+   |                               +++++++     +
+
+error[E0308]: mismatched types
+  --> tests/ui/primitive_rejects_newtype_confusion.rs:17:21
+   |
+17 |     let _: WordId = fn_(|id: UserId| id).eval(UserId(0));
+   |            ------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `WordId`, found `UserId`
+   |            |
+   |            expected due to this

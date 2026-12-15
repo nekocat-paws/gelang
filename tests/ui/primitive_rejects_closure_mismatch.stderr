@@ -1,0 +1,21 @@
+error[E0308]: mismatched types
+ --> tests/ui/primitive_rejects_closure_mismatch.rs:5:36
+  |
+5 |     let _: String = primitive.eval(String::from("wrong input"));
+  |                               ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `i32`, found `String`
+  |                               |
+  |                               arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/dsl/shallow/eval.rs
+  |
+  |     fn eval(&self, input: Self::Input) -> Self::Output;
+  |        ^^^^
+
+error[E0308]: mismatched types
+ --> tests/ui/primitive_rejects_closure_mismatch.rs:6:18
+  |
+6 |     let _: i32 = fn_(|value: i32| value.to_string()).eval(1);
+  |            ---   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `i32`, found `String`
+  |            |
+  |            expected due to this

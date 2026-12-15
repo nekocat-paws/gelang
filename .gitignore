@@ -1,0 +1,12 @@
+**/__pycache__/
+*.py[cod]
+*.DS_Store
+target/
+benches/
+TODO.md
+.vscode/
+node_modules/
+dist/
+dist-ssr/
+*.local
+

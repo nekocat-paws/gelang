@@ -1,0 +1,25 @@
+error[E0631]: type mismatch in function arguments
+  --> tests/ui/typed_adapter_rejects_mismatched_input.rs:15:59
+   |
+10 | fn add_ten(input: i32) -> i32 {
+   | ----------------------------- found signature defined here
+...
+15 |     let _kernel = TypedAdapter::<StringSignature, _>::new(add_ten);
+   |                   --------------------------------------- ^^^^^^^ expected due to this
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+   = note: expected function signature `fn(String) -> _`
+              found function signature `fn(i32) -> _`
+note: required by a bound in `TypedAdapter::<S, F>::new`
+  --> src/dsl/shallow/primitive/adapter.rs
+   |
+   |     F: Fn(S::Input) -> S::Output,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TypedAdapter::<S, F>::new`
+   | {
+   |     pub const fn new(function: F) -> Self {
+   |                  --- required by a bound in this associated function
+help: consider wrapping the function in a closure
+   |
+15 |     let _kernel = TypedAdapter::<StringSignature, _>::new(|arg0: String| add_ten(/* i32 */));
+   |                                                           ++++++++++++++        +++++++++++

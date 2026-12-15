@@ -1,0 +1,147 @@
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<C, A>, {closure@primitive_rejects_compose_mismatch.rs:8:22}>> as Eval>::Input == B`
+ --> tests/ui/primitive_rejects_compose_mismatch.rs:9:25
+  |
+9 |     let _ = a_to_b.then(c_to_a);
+  |                    ---- ^^^^^^ expected `B`, found `C`
+  |                    |
+  |                    required by a bound introduced by this call
+  |
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |        ---- required by a bound in this associated function
+  |     where
+  |         G: MorphismFactor + Eval<Input = Self::Output>,
+  |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Atom<C> as Normalized>::Output == Snoc<Nil, Atom<B>>`
+ --> tests/ui/primitive_rejects_compose_mismatch.rs:9:13
+  |
+9 |     let _ = a_to_b.then(c_to_a);
+  |             ^^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<B>>`, found `Snoc<Nil, Atom<C>>`
+  |
+  = note: expected struct `Snoc<Nil, Atom<B>>`
+             found struct `Snoc<Nil, Atom<C>>`
+
+error[E0271]: type mismatch resolving `<Atom<C> as Normalized>::Output == Snoc<Nil, Atom<B>>`
+ --> tests/ui/primitive_rejects_compose_mismatch.rs:9:25
+  |
+9 |     let _ = a_to_b.then(c_to_a);
+  |                    ---- ^^^^^^ expected `Snoc<Nil, Atom<B>>`, found `Snoc<Nil, Atom<C>>`
+  |                    |
+  |                    required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<B>>`
+             found struct `Snoc<Nil, Atom<C>>`
+  = note: required for `Atom<B>` to implement `SameObject<Atom<C>>`
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |        ---- required by a bound in this associated function
+...
+  |         Self::OutputObject: SameObject<G::InputObject>
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<A, B>, {closure@primitive_rejects_compose_mismatch.rs:7:22}>> as Eval>::Output == C`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:10:25
+   |
+10 |     let _ = c_to_a.comp(a_to_b);
+   |                    ---- ^^^^^^ expected `C`, found `B`
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+note: required by a bound in `conlang_generator::dsl::SyntaxCompose::comp`
+  --> src/dsl/ir.rs
+   |
+   |     fn comp<G>(self, previous: G) -> Compose<G, Self>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         G: MorphismFactor + Eval<Output = Self::Input>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::comp`
+
+error[E0271]: type mismatch resolving `<Atom<B> as Normalized>::Output == Snoc<Nil, Atom<C>>`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:10:25
+   |
+10 |     let _ = c_to_a.comp(a_to_b);
+   |                    ---- ^^^^^^ expected `Snoc<Nil, Atom<C>>`, found `Snoc<Nil, Atom<B>>`
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Nil, Atom<C>>`
+              found struct `Snoc<Nil, Atom<B>>`
+note: required by a bound in `conlang_generator::dsl::SyntaxCompose::comp`
+  --> src/dsl/ir.rs
+   |
+   |     fn comp<G>(self, previous: G) -> Compose<G, Self>
+   |        ---- required by a bound in this associated function
+...
+   |             + Normalized<Output = <Self::InputObject as Normalized>::Output>,
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::comp`
+
+error[E0271]: type mismatch resolving `<Atom<C> as Normalized>::Output == Snoc<Nil, Atom<B>>`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:10:25
+   |
+10 |     let _ = c_to_a.comp(a_to_b);
+   |                    ---- ^^^^^^ expected `Snoc<Nil, Atom<B>>`, found `Snoc<Nil, Atom<C>>`
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Nil, Atom<B>>`
+              found struct `Snoc<Nil, Atom<C>>`
+   = note: required for `Atom<B>` to implement `SameObject<Atom<C>>`
+note: required by a bound in `conlang_generator::dsl::SyntaxCompose::comp`
+  --> src/dsl/ir.rs
+   |
+   |     fn comp<G>(self, previous: G) -> Compose<G, Self>
+   |        ---- required by a bound in this associated function
+...
+   |         G::OutputObject: SameObject<Self::InputObject>
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::comp`
+
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<D, C>, {closure@primitive_rejects_compose_mismatch.rs:13:22}>> as Eval>::Input == C`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:15:24
+   |
+15 |     let _ = first.then(d_to_c);
+   |                   ---- ^^^^^^ expected `C`, found `D`
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+note: required by a bound in `then`
+  --> src/dsl/ir.rs
+   |
+   |     fn then<G>(self, next: G) -> Compose<Self, G>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         G: MorphismFactor + Eval<Input = Self::Output>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Atom<D> as Normalized>::Output == Snoc<Nil, Atom<C>>`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:15:13
+   |
+15 |     let _ = first.then(d_to_c);
+   |             ^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<C>>`, found `Snoc<Nil, Atom<D>>`
+   |
+   = note: expected struct `Snoc<Nil, Atom<C>>`
+              found struct `Snoc<Nil, Atom<D>>`
+
+error[E0271]: type mismatch resolving `<Atom<D> as Normalized>::Output == Snoc<Nil, Atom<C>>`
+  --> tests/ui/primitive_rejects_compose_mismatch.rs:15:24
+   |
+15 |     let _ = first.then(d_to_c);
+   |                   ---- ^^^^^^ expected `Snoc<Nil, Atom<C>>`, found `Snoc<Nil, Atom<D>>`
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+   = note: expected struct `Snoc<Nil, Atom<C>>`
+              found struct `Snoc<Nil, Atom<D>>`
+   = note: required for `Atom<C>` to implement `SameObject<Atom<D>>`
+note: required by a bound in `then`
+  --> src/dsl/ir.rs
+   |
+   |     fn then<G>(self, next: G) -> Compose<Self, G>
+   |        ---- required by a bound in this associated function
+...
+   |         Self::OutputObject: SameObject<G::InputObject>
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
