@@ -2,6 +2,7 @@ use crate::dsl::ir::{
     Atom, CoproductObject, Eval, MorphismFactor, SyntaxCompose, TensorObject, bounded_iterate,
     copair, factor, fn_, fn_object, id, linj, ptens, raw_vtens, rinj, tens,
 };
+use crate::dsl_std::common::collection::{IterationError, fold};
 use crate::dsl_std::common::{EmptyValue, Selector, WeightedChoice, WideRandomSource, on_weighted};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,6 +37,60 @@ pub struct MarkovModel<State, Emission> {
     initial: State,
     accepting: Vec<State>,
     transitions: Vec<Transition<State, Emission>>,
+}
+
+/// 遷移を順に追加してモデルを定義する。検証は [`MarkovBuilder::build`] で行う。
+pub struct MarkovBuilder<State, Emission> {
+    states: Vec<State>,
+    initial: State,
+    accepting: Vec<State>,
+    transitions: Vec<Transition<State, Emission>>,
+}
+
+impl<State, Emission> MarkovBuilder<State, Emission> {
+    /// 状態、初期状態、受理状態を指定する。
+    pub fn new(
+        states: impl IntoIterator<Item = State>,
+        initial: State,
+        accepting: impl IntoIterator<Item = State>,
+    ) -> Self {
+        Self {
+            states: states.into_iter().collect(),
+            initial,
+            accepting: accepting.into_iter().collect(),
+            transitions: Vec::new(),
+        }
+    }
+
+    /// 出力と重みを指定して遷移を追加する。重み 0 の遷移は選択されない。
+    pub fn transition(
+        mut self,
+        from: State,
+        to: State,
+        emission: Option<Emission>,
+        weight: u64,
+    ) -> Self {
+        self.transitions.push(Transition {
+            from,
+            to,
+            emission,
+            weight,
+        });
+        self
+    }
+
+    /// 出力なし、重み 1 の遷移を追加する。
+    pub fn edge(self, from: State, to: State) -> Self {
+        self.transition(from, to, None, 1)
+    }
+
+    /// 既存のモデルコンストラクタと同じ検証を行う。
+    pub fn build(self) -> Result<MarkovModel<State, Emission>, ModelError>
+    where
+        State: Eq,
+    {
+        MarkovModel::new(self.states, self.initial, self.accepting, self.transitions)
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -195,26 +250,41 @@ impl<State: Eq, Emission> MarkovModel<State, Emission> {
         R: WideRandomSource,
         R::State: 'a,
     {
-        fn_(move |(state, rng): (State, R::State)| {
-            let candidates: Vec<_> = self
-                .transitions
-                .iter()
-                .enumerate()
-                .filter(|(_, edge)| edge.from == state)
-                .map(|(index, edge)| (EdgeIndex(index), edge.weight))
-                .collect();
-            let weighted = on_weighted(candidates);
-            let (selected, next) = <WeightedChoice as Selector<_, EdgeIndex, R>>::select(
-                &WeightedChoice,
-                &weighted,
-                &rng,
-            );
-            let transition = selected.map(|index| {
-                let edge = &self.transitions[index];
-                (edge.to.clone(), edge.emission.clone())
-            });
-            (transition, next)
-        })
+        let prepare = fn_(move |(state, rng): (State, R::State)| {
+            (
+                self.transitions.iter().enumerate(),
+                (state, Vec::new(), rng),
+            )
+        });
+        let collect = fn_(
+            |((index, edge), (state, mut candidates, rng)): (
+                (usize, &Transition<State, Emission>),
+                (State, Vec<(EdgeIndex, u64)>, R::State),
+            )| {
+                if edge.from == state {
+                    candidates.push((EdgeIndex(index), edge.weight));
+                }
+                (state, candidates, rng)
+            },
+        );
+        let choose = fn_(
+            move |result: Result<(State, Vec<(EdgeIndex, u64)>, R::State), IterationError>| {
+                let (_, candidates, rng) =
+                    result.expect("finite transition scanning respects its IR step bound");
+                let weighted = on_weighted(candidates);
+                let (selected, next) = <WeightedChoice as Selector<_, EdgeIndex, R>>::select(
+                    &WeightedChoice,
+                    &weighted,
+                    &rng,
+                );
+                let transition = selected.map(|index| {
+                    let edge = &self.transitions[index];
+                    (edge.to.clone(), edge.emission.clone())
+                });
+                (transition, next)
+            },
+        );
+        prepare.then(fold(collect)).then(choose)
     }
 }
 

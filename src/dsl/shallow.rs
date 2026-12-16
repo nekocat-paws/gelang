@@ -13,6 +13,7 @@ pub mod eval;
 pub mod monoid;
 pub mod primitive;
 
+mod algebra;
 mod private;
 
 #[cfg(test)]

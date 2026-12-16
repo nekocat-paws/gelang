@@ -1,13 +1,4 @@
 error[E0271]: type mismatch resolving `<CoproductObject<Atom<i32>, Atom<bool>> as Normalized>::Output == Snoc<Nil, Atom<Coproduct<i32, bool>>>`
- --> tests/ui/compose_atom_and_coproduct.rs:7:20
-  |
-7 |     let _invalid = atomic_sum.then(dispatch);
-  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<Coproduct<i32, bool>>>`, found `Snoc<Nil, _>`
-  |
-  = note: expected struct `Snoc<Nil, Atom<Coproduct<i32, bool>>>`
-             found struct `Snoc<Nil, CoproductObject<Atom<i32>, Atom<bool>>>`
-
-error[E0271]: type mismatch resolving `<CoproductObject<Atom<i32>, Atom<bool>> as Normalized>::Output == Snoc<Nil, Atom<Coproduct<i32, bool>>>`
  --> tests/ui/compose_atom_and_coproduct.rs:7:36
   |
 7 |     let _invalid = atomic_sum.then(dispatch);
@@ -17,12 +8,31 @@ error[E0271]: type mismatch resolving `<CoproductObject<Atom<i32>, Atom<bool>> a
   |
   = note: expected struct `Snoc<Nil, Atom<Coproduct<i32, bool>>>`
              found struct `Snoc<Nil, CoproductObject<Atom<i32>, Atom<bool>>>`
-  = note: required for `Atom<Coproduct<i32, bool>>` to implement `SameObject<CoproductObject<Atom<i32>, Atom<bool>>>`
+  = note: required for `Primitive<TypedAdapter<FunctionSignature<i32, Coproduct<i32, bool>>, {closure@$DIR/tests/ui/compose_atom_and_coproduct.rs:4:26: 4:38}>>` to implement `Composition<Copair<Primitive<TypedAdapter<FunctionSignature<i32, i32>, {closure@$DIR/tests/ui/compose_atom_and_coproduct.rs:5:31: 5:43}>>, Primitive<TypedAdapter<FunctionSignature<bool, i32>, {closure@$DIR/tests/ui/compose_atom_and_coproduct.rs:5:56: 5:68}>>>>`
 note: required by a bound in `then`
  --> src/dsl/ir.rs
   |
-  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
+  |        ---- required by a bound in this associated function
+  |     where
+  |         Self: algebra::Composition<G>,
+  |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Copair<Primitive<TypedAdapter<FunctionSignature<i32, i32>, {closure@compose_atom_and_coproduct.rs:5:31}>>, Primitive<TypedAdapter<FunctionSignature<bool, i32>, {closure@compose_atom_and_coproduct.rs:5:56}>>> as Morphism>::InputObject == Snoc<Nil, Atom<Coproduct<i32, bool>>>`
+ --> tests/ui/compose_atom_and_coproduct.rs:7:36
+  |
+7 |     let _invalid = atomic_sum.then(dispatch);
+  |                               ---- ^^^^^^^^ expected `Snoc<Nil, Atom<Coproduct<i32, bool>>>`, found `Snoc<Nil, _>`
+  |                               |
+  |                               required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<Coproduct<i32, bool>>>`
+             found struct `Snoc<Nil, CoproductObject<Atom<i32>, Atom<bool>>>`
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
   |        ---- required by a bound in this associated function
 ...
-  |         Self::OutputObject: SameObject<G::InputObject>
-  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+  |         G: algebra::Morphism<InputObject = Self::OutputObject>,
+  |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`

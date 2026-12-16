@@ -1,28 +1,10 @@
 error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<WordId, UserId>, {closure@primitive_rejects_compose_newtype.rs:6:22}>> as Eval>::Input == u64`
- --> tests/ui/primitive_rejects_compose_newtype.rs:7:24
+ --> tests/ui/primitive_rejects_compose_newtype.rs:7:19
   |
 7 |     let _ = first.then(second);
-  |                   ---- ^^^^^^ expected `u64`, found `WordId`
-  |                   |
-  |                   required by a bound introduced by this call
+  |                   ^^^^ expected `u64`, found `WordId`
   |
-note: required by a bound in `then`
- --> src/dsl/ir.rs
-  |
-  |     fn then<G>(self, next: G) -> Compose<Self, G>
-  |        ---- required by a bound in this associated function
-  |     where
-  |         G: MorphismFactor + Eval<Input = Self::Output>,
-  |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
-
-error[E0271]: type mismatch resolving `<Atom<WordId> as Normalized>::Output == Snoc<Nil, Atom<u64>>`
- --> tests/ui/primitive_rejects_compose_newtype.rs:7:13
-  |
-7 |     let _ = first.then(second);
-  |             ^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<u64>>`, found `Snoc<Nil, Atom<WordId>>`
-  |
-  = note: expected struct `Snoc<Nil, Atom<u64>>`
-             found struct `Snoc<Nil, Atom<WordId>>`
+  = note: required for `Primitive<TypedAdapter<FunctionSignature<UserId, u64>, {closure@$DIR/tests/ui/primitive_rejects_compose_newtype.rs:5:21: 5:32}>>` to implement `Composition<Primitive<TypedAdapter<FunctionSignature<WordId, UserId>, {closure@$DIR/tests/ui/primitive_rejects_compose_newtype.rs:6:22: 6:33}>>>`
 
 error[E0271]: type mismatch resolving `<Atom<WordId> as Normalized>::Output == Snoc<Nil, Atom<u64>>`
  --> tests/ui/primitive_rejects_compose_newtype.rs:7:24
@@ -34,12 +16,31 @@ error[E0271]: type mismatch resolving `<Atom<WordId> as Normalized>::Output == S
   |
   = note: expected struct `Snoc<Nil, Atom<u64>>`
              found struct `Snoc<Nil, Atom<WordId>>`
-  = note: required for `Atom<u64>` to implement `SameObject<Atom<WordId>>`
+  = note: required for `Primitive<TypedAdapter<FunctionSignature<UserId, u64>, {closure@$DIR/tests/ui/primitive_rejects_compose_newtype.rs:5:21: 5:32}>>` to implement `Composition<Primitive<TypedAdapter<FunctionSignature<WordId, UserId>, {closure@$DIR/tests/ui/primitive_rejects_compose_newtype.rs:6:22: 6:33}>>>`
 note: required by a bound in `then`
  --> src/dsl/ir.rs
   |
-  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
+  |        ---- required by a bound in this associated function
+  |     where
+  |         Self: algebra::Composition<G>,
+  |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<Primitive<TypedAdapter<FunctionSignature<WordId, UserId>, {closure@primitive_rejects_compose_newtype.rs:6:22}>> as Morphism>::InputObject == Snoc<Nil, Atom<u64>>`
+ --> tests/ui/primitive_rejects_compose_newtype.rs:7:24
+  |
+7 |     let _ = first.then(second);
+  |                   ---- ^^^^^^ expected `Snoc<Nil, Atom<u64>>`, found `Snoc<Nil, Atom<WordId>>`
+  |                   |
+  |                   required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<u64>>`
+             found struct `Snoc<Nil, Atom<WordId>>`
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
   |        ---- required by a bound in this associated function
 ...
-  |         Self::OutputObject: SameObject<G::InputObject>
-  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+  |         G: algebra::Morphism<InputObject = Self::OutputObject>,
+  |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`

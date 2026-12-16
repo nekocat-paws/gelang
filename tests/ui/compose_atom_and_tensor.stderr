@@ -1,13 +1,4 @@
 error[E0271]: type mismatch resolving `<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>> as Normalized>::Output == Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
- --> tests/ui/compose_atom_and_tensor.rs:8:20
-  |
-8 |     let _invalid = atomic_pair.then(structured_sum);
-  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<Snoc<_, i32>>>`, found `Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>`
-  |
-  = note: expected struct `Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
-             found struct `Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, Atom<i32>>`
-
-error[E0271]: type mismatch resolving `<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>> as Normalized>::Output == Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
  --> tests/ui/compose_atom_and_tensor.rs:8:37
   |
 8 |     let _invalid = atomic_pair.then(structured_sum);
@@ -17,12 +8,31 @@ error[E0271]: type mismatch resolving `<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>,
   |
   = note: expected struct `Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
              found struct `Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, Atom<i32>>`
-  = note: required for `conlang_generator::dsl::Atom<Snoc<Snoc<Nil, i32>, i32>>` to implement `SameObject<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<i32>>>>`
+  = note: required for `Primitive<TypedAdapter<FunctionSignature<i32, Snoc<Snoc<Nil, i32>, i32>>, {closure@$DIR/tests/ui/compose_atom_and_tensor.rs:5:27: 5:39}>>` to implement `Composition<ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, conlang_generator::dsl::Atom<i32>>>, conlang_generator::dsl::Atom<i32>, {closure@$DIR/tests/ui/compose_atom_and_tensor.rs:6:58: 6:72}>>`
 note: required by a bound in `then`
  --> src/dsl/ir.rs
   |
-  |     fn then<G>(self, next: G) -> Compose<Self, G>
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
+  |        ---- required by a bound in this associated function
+  |     where
+  |         Self: algebra::Composition<G>,
+  |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+
+error[E0271]: type mismatch resolving `<ObjectPrimitive<TensorObjects<Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>>, Atom<i32>, {closure@compose_atom_and_tensor.rs:6:58}> as Morphism>::InputObject == Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
+ --> tests/ui/compose_atom_and_tensor.rs:8:37
+  |
+8 |     let _invalid = atomic_pair.then(structured_sum);
+  |                                ---- ^^^^^^^^^^^^^^ expected `Snoc<Nil, Atom<Snoc<_, i32>>>`, found `Snoc<Snoc<Nil, Atom<i32>>, Atom<i32>>`
+  |                                |
+  |                                required by a bound introduced by this call
+  |
+  = note: expected struct `Snoc<Nil, Atom<Snoc<Snoc<Nil, i32>, i32>>>`
+             found struct `Snoc<Snoc<Nil, conlang_generator::dsl::Atom<i32>>, Atom<i32>>`
+note: required by a bound in `then`
+ --> src/dsl/ir.rs
+  |
+  |     fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
   |        ---- required by a bound in this associated function
 ...
-  |         Self::OutputObject: SameObject<G::InputObject>
-  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`
+  |         G: algebra::Morphism<InputObject = Self::OutputObject>,
+  |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `SyntaxCompose::then`

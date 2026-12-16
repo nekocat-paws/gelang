@@ -2,6 +2,8 @@
 
 // この表現をもとにshallow依存を切り離し、将来的にASTやJITなどのバックエンドを実装したい。
 
+pub mod algebra;
+
 use crate::dsl::shallow::*;
 
 use std::marker::PhantomData;
@@ -221,7 +223,7 @@ pub const fn id_object<O: ValueRepresentation>() -> ObjectIdentity<O> {
 /// - `second.comp(first)`は`second ∘ first`。
 ///
 /// 合成の型は`A → B`、`B → C`から`A → C`。
-pub trait SyntaxCompose: MorphismFactor + Sized {
+pub trait SyntaxCompose: algebra::Morphism + Sized {
     /// 次の射を合成。
     ///
     /// `self`の出力型と`next`の入力型が一致する必要がある。
@@ -242,16 +244,12 @@ pub trait SyntaxCompose: MorphismFactor + Sized {
     /// assert_eq!(pipeline.ev('猫'), false);
     /// ```
     #[inline]
-    fn then<G>(self, next: G) -> Compose<Self, G>
+    fn then<G>(self, next: G) -> <Self as algebra::Composition<G>>::Output
     where
-        G: MorphismFactor + Eval<Input = Self::Output>,
-        Self::OutputObject: SameObject<G::InputObject>
-            + Normalized<Output = <G::InputObject as Normalized>::Output>,
+        Self: algebra::Composition<G>,
+        G: algebra::Morphism<InputObject = Self::OutputObject>,
     {
-        Compose {
-            first: self,
-            second: next,
-        }
+        algebra::compose(self, next)
     }
 
     /// 前の射を合成。
@@ -274,20 +272,16 @@ pub trait SyntaxCompose: MorphismFactor + Sized {
     /// assert_eq!(pipeline.ev('猫'), false);
     /// ```
     #[inline]
-    fn comp<G>(self, previous: G) -> Compose<G, Self>
+    fn comp<G>(self, previous: G) -> <G as algebra::Composition<Self>>::Output
     where
-        G: MorphismFactor + Eval<Output = Self::Input>,
-        G::OutputObject: SameObject<Self::InputObject>
-            + Normalized<Output = <Self::InputObject as Normalized>::Output>,
+        G: algebra::Composition<Self>,
+        G: algebra::Morphism<OutputObject = Self::InputObject>,
     {
-        Compose {
-            first: previous,
-            second: self,
-        }
+        algebra::compose(previous, self)
     }
 }
 
-impl<T: MorphismFactor> SyntaxCompose for T {}
+impl<T: algebra::Morphism> SyntaxCompose for T {}
 
 /// 2つの射右から左の順序で合成。
 ///
@@ -355,7 +349,7 @@ macro_rules! __pipe_fold {
 
     (@fold $acc:expr; $next:expr $(, $rest:expr)*) => {
         $crate::dsl::ir::__pipe_fold!(
-            @fold $crate::dsl::ir::pipe($acc, $next);
+            @fold $crate::dsl::ir::algebra::compose($acc, $next);
             $($rest),*
         )
     };

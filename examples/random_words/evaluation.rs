@@ -4,7 +4,9 @@ use conlang_generator::dsl::ir::{
     Atom, CoproductObject, SyntaxCompose, SyntaxExecute, TensorObject, copair, factor, fn_,
     fn_object, id, linj, ptens, raw_vtens, rinj, tens,
 };
-use conlang_generator::dsl_std::common::collection::{IterationError, filter, map};
+use conlang_generator::dsl_std::common::collection::{
+    IterationError, TryMapError, filter, try_map,
+};
 use conlang_generator::dsl_std::common::constraint::regex_ban;
 use conlang_generator::dsl_std::common::ngram::{NgramError, NgramModel};
 use conlang_generator::dsl_std::common::ranking::{
@@ -53,15 +55,12 @@ fn evaluate(candidates: Vec<String>) -> Result<Vec<Scored>, EvaluationError> {
     let score_one = tokenize
         .then(tens(factor(scorer), id::<String>()))
         .then(keep_word);
-    let flatten = fn_(
-        |result: Result<Vec<Result<Scored, NgramError>>, IterationError>| {
-            result
-                .map_err(EvaluationError::Iteration)?
-                .into_iter()
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(EvaluationError::Ngram)
-        },
-    );
+    let flatten = fn_(|result: Result<Vec<Scored>, TryMapError<NgramError>>| {
+        result.map_err(|error| match error {
+            TryMapError::Iteration(error) => EvaluationError::Iteration(error),
+            TryMapError::Mapping(error) => EvaluationError::Ngram(error),
+        })
+    });
     let scored_branch = fn_object::<
         Atom<Result<Vec<Scored>, EvaluationError>>,
         CoproductObject<Atom<Vec<Scored>>, Atom<EvaluationError>>,
@@ -77,7 +76,7 @@ fn evaluate(candidates: Vec<String>) -> Result<Vec<Scored>, EvaluationError> {
     let rank = best(compare).then(fn_(|result: Result<Vec<Scored>, IterationError>| {
         result.map_err(EvaluationError::Iteration)
     }));
-    let score_and_rank = map(score_one)
+    let score_and_rank = try_map(score_one)
         .then(flatten)
         .then(scored_branch)
         .then(copair(rank, fn_(Err)));

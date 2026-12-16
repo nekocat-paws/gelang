@@ -1,7 +1,7 @@
 use conlang_generator::dsl::ir::{SyntaxExecute, fn_};
 use conlang_generator::dsl_std::common::{RandomSource, WideRandomSource};
 use conlang_generator::dsl_std::domain::markov::{
-    GenerationError, MarkovModel, ModelError, Transition, generate,
+    GenerationError, MarkovBuilder, MarkovModel, ModelError, Transition, generate,
 };
 
 struct Sequence;
@@ -22,6 +22,30 @@ impl WideRandomSource for Sequence {
     fn next_u128(state: &Self::State) -> (u128, Self::State) {
         (*state, state + 1)
     }
+}
+
+#[test]
+fn chained_definition_preserves_transitions_and_validation() {
+    let model = MarkovBuilder::new([0, 1, 2], 0, [2])
+        .edge(0, 1)
+        .transition(1, 2, Some('a'), 3)
+        .transition(1, 2, Some('i'), 1)
+        .build()
+        .unwrap();
+    let generator = generate(model.accepting().to_vec(), model.transition::<Sequence>());
+
+    assert_eq!(generator.ev((2, 0, 4)), (Ok(vec!['a']), 6));
+    assert_eq!(generator.ev((2, 0, 6)), (Ok(vec!['i']), 8));
+    assert!(matches!(
+        MarkovBuilder::<_, char>::new([0, 1], 0, [1])
+            .edge(0, 2)
+            .build(),
+        Err(ModelError::UnknownTransitionState)
+    ));
+    assert!(matches!(
+        MarkovBuilder::<_, char>::new([0, 0], 0, [0]).build(),
+        Err(ModelError::DuplicateState)
+    ));
 }
 
 #[test]
@@ -71,6 +95,12 @@ fn data_model_selects_weighted_transitions_with_explicit_random_state() {
                 emission: Some('a'),
                 weight: 3,
             },
+            Transition {
+                from: 1,
+                to: 2,
+                emission: Some('x'),
+                weight: 100,
+            },
         ],
     )
     .unwrap();
@@ -78,6 +108,7 @@ fn data_model_selects_weighted_transitions_with_explicit_random_state() {
 
     assert_eq!(generator.ev((1, *model.initial(), 6)), (Ok(vec!['p']), 7));
     assert_eq!(generator.ev((1, *model.initial(), 7)), (Ok(vec!['a']), 8));
+    assert_eq!(generator.ev((1, *model.initial(), 50)), (Ok(vec!['p']), 51));
     assert_eq!(generator.ev((1, *model.initial(), 7)), (Ok(vec!['a']), 8));
 }
 

@@ -11,6 +11,12 @@ pub enum IterationError {
     IterationLimit,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TryMapError<E> {
+    Iteration(IterationError),
+    Mapping(E),
+}
+
 /// 有限の入力を一度収集し、要素を入力順に射で畳み込む。
 #[allow(clippy::type_complexity)]
 pub fn fold<I, T, A, Step>(
@@ -98,6 +104,37 @@ where
     initialize.then(fold(step))
 }
 
+/// 入力の各要素を射に通し、`Some` の結果だけを入力順に集める。
+pub fn filter_map<I, T, U, Map>(
+    mapping: Map,
+) -> impl MorphismFactor<
+    InputObject = Atom<I>,
+    OutputObject = Atom<Result<Vec<U>, IterationError>>,
+    Input = I,
+    Output = Result<Vec<U>, IterationError>,
+>
+where
+    I: IntoIterator<Item = T>,
+    Map: MorphismFactor<InputObject = Atom<T>, OutputObject = Atom<Option<U>>>
+        + Eval<Input = T, Output = Option<U>>,
+{
+    let initialize = fn_(|input: I| (input, Vec::<U>::new()));
+    let split =
+        fn_object::<Atom<(T, Vec<U>)>, TensorObject<Atom<T>, Atom<Vec<U>>>, _>(|(item, values)| {
+            raw_vtens!(item, values)
+        });
+    let collect = fn_object::<TensorObject<Atom<Option<U>>, Atom<Vec<U>>>, Atom<Vec<U>>, _>(
+        |ptens!(value, mut values)| {
+            if let Some(value) = value {
+                values.push(value);
+            }
+            values
+        },
+    );
+    let step = split.then(tens(factor(mapping), id())).then(collect);
+    initialize.then(fold(step))
+}
+
 /// 入力の各要素に射を適用し、結果を入力順に集める。
 pub fn map<I, T, U, Map>(
     mapping: Map,
@@ -125,4 +162,53 @@ where
     );
     let step = split.then(tens(factor(mapping), id())).then(collect);
     initialize.then(fold(step))
+}
+
+/// 入力の各要素に失敗しうる射を適用し、最初の失敗で反復を終了する。
+#[allow(clippy::type_complexity)]
+pub fn try_map<I, T, U, E, Map>(
+    mapping: Map,
+) -> impl MorphismFactor<
+    InputObject = Atom<I>,
+    OutputObject = Atom<Result<Vec<U>, TryMapError<E>>>,
+    Input = I,
+    Output = Result<Vec<U>, TryMapError<E>>,
+>
+where
+    I: IntoIterator<Item = T>,
+    Map: MorphismFactor<InputObject = Atom<T>, OutputObject = Atom<Result<U, E>>>
+        + Eval<Input = T, Output = Result<U, E>>,
+{
+    let classify = fn_object::<
+        Atom<(T, Result<Vec<U>, E>)>,
+        CoproductObject<TensorObject<Atom<T>, Atom<Vec<U>>>, Atom<E>>,
+        _,
+    >(|(item, result)| match result {
+        Ok(values) => linj(raw_vtens!(item, values)),
+        Err(error) => rinj(error),
+    });
+    let collect =
+        fn_object::<TensorObject<Atom<Result<U, E>>, Atom<Vec<U>>>, Atom<Result<Vec<U>, E>>, _>(
+            |ptens!(result, mut values)| match result {
+                Ok(value) => {
+                    values.push(value);
+                    Ok(values)
+                }
+                Err(error) => Err(error),
+            },
+        );
+    let process = classify.then(copair(
+        tens(factor(mapping), id::<Vec<U>>()).then(collect),
+        fn_(Err),
+    ));
+    let normalize = fn_(
+        |result: Result<Result<Vec<U>, E>, IterationError>| match result {
+            Ok(Ok(values)) => Ok(values),
+            Ok(Err(error)) => Err(TryMapError::Mapping(error)),
+            Err(error) => Err(TryMapError::Iteration(error)),
+        },
+    );
+
+    let initialize = fn_(|input: I| (input, Ok(Vec::<U>::new())));
+    initialize.then(fold(process)).then(normalize)
 }
