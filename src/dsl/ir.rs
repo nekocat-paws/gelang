@@ -1,6 +1,7 @@
 //! DSLの中間表現。
 
 // この表現をもとにshallow依存を切り離し、将来的にASTやJITなどのバックエンドを実装したい。
+// irとshallowの依存の向きを逆にする必要がある。
 
 pub mod algebra;
 
